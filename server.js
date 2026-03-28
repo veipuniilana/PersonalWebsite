@@ -31,7 +31,18 @@ app.use(cors({
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-// Define routes before static middleware to ensure they take precedence
+// Static files middleware (serve CSS, JS, images, etc.)
+app.use(express.static(path.join(__dirname, 'public'), {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.css')) {
+      res.setHeader('Content-Type', 'text/css');
+    } else if (filePath.endsWith('.js')) {
+      res.setHeader('Content-Type', 'application/javascript');
+    }
+  }
+}));
+
+// Define routes after static middleware
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
@@ -47,9 +58,6 @@ app.get('/blog', (req, res) => {
 app.get('/blog/:id', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'blog-post.html'));
 });
-
-// Static files middleware (should come after specific routes)
-app.use(express.static('public'));
 
 // Authentication middleware
 function requireAuth(req, res, next) {
